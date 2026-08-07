@@ -1,30 +1,29 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
-
 
 type CropKey = "wheat" | "mustard" | "gram" | "guar";
 
 interface MandiCrop {
   name: string;
   hindiName: string;
-  rate: number; // ₹ per quintal
-  change: string; // e.g. "+₹50"
+  minRate: number;
+  maxRate: number;
+  change: string;
   trend: "up" | "down" | "stable";
   category: string;
 }
 
-const MANDI_RATES: Record<CropKey, MandiCrop> = {
-  wheat: { name: "Wheat", hindiName: "गेहूँ", rate: 2420, change: "+₹30", trend: "up", category: "Food Grain" },
-  mustard: { name: "Mustard", hindiName: "सरसों", rate: 5650, change: "+₹80", trend: "up", category: "Oilseed" },
-  gram: { name: "Gram (Chana)", hindiName: "चना", rate: 6100, change: "-₹20", trend: "down", category: "Pulse" },
-  guar: { name: "Guar", hindiName: "ग्वार", rate: 5350, change: "₹0", trend: "stable", category: "Commercial Crop" },
+const INITIAL_MANDI_RATES: Record<CropKey, MandiCrop> = {
+  wheat: { name: "Wheat", hindiName: "गेहूँ", minRate: 2380, maxRate: 2450, change: "+₹30", trend: "up", category: "Food Grain" },
+  mustard: { name: "Mustard", hindiName: "सरसों", minRate: 5500, maxRate: 5720, change: "+₹80", trend: "up", category: "Oilseed" },
+  gram: { name: "Gram (Chana)", hindiName: "चना", minRate: 6050, maxRate: 6180, change: "-₹20", trend: "down", category: "Pulse" },
+  guar: { name: "Guar", hindiName: "ग्वार", minRate: 5300, maxRate: 5400, change: "₹0", trend: "stable", category: "Commercial Crop" },
 };
 
-// Seed & Fertilizer benchmarks per Bigha (Rajasthan Mandi Standard: ~0.25 Hectare)
 const CROP_CALC_DATA: Record<CropKey, { seedPerBigha: number; dAPPerBigha: number; ureaPerBigha: number; yieldPerBigha: number }> = {
-  wheat: { seedPerBigha: 25, dAPPerBigha: 12.5, ureaPerBigha: 25, yieldPerBigha: 12 }, // Quintals yield
+  wheat: { seedPerBigha: 25, dAPPerBigha: 12.5, ureaPerBigha: 25, yieldPerBigha: 12 },
   mustard: { seedPerBigha: 1.25, dAPPerBigha: 8, ureaPerBigha: 15, yieldPerBigha: 6 },
   gram: { seedPerBigha: 16, dAPPerBigha: 10, ureaPerBigha: 5, yieldPerBigha: 5 },
   guar: { seedPerBigha: 4, dAPPerBigha: 6, ureaPerBigha: 4, yieldPerBigha: 4 },
@@ -80,6 +79,16 @@ const PRODUCTS: Product[] = [
 ];
 
 export default function ChawlaTradingWebsite() {
+  // Live Mandi State with LocalStorage Persistence
+  const [mandiRates, setMandiRates] = useState<Record<CropKey, MandiCrop>>(INITIAL_MANDI_RATES);
+  const [lastUpdated, setLastUpdated] = useState<string>("");
+
+  // Admin Rate Editor Modal States
+  const [showAdminModal, setShowAdminModal] = useState<boolean>(false);
+  const [adminKey, setAdminKey] = useState<string>("");
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
+  const [editRates, setEditRates] = useState<Record<CropKey, MandiCrop>>(INITIAL_MANDI_RATES);
+
   // Calculator States
   const [bighas, setBighas] = useState<number>(5);
   const [selectedCrop, setSelectedCrop] = useState<CropKey>("wheat");
@@ -93,14 +102,56 @@ export default function ChawlaTradingWebsite() {
   const [alertSubscribed, setAlertSubscribed] = useState<boolean>(false);
   const [inquirySent, setInquirySent] = useState<boolean>(false);
 
+  // Load Saved Rates on Mount
+  useEffect(() => {
+    const savedRates = localStorage.getItem("chawla_mandi_rates");
+    const savedTime = localStorage.getItem("chawla_mandi_time");
+
+    if (savedRates) {
+      try {
+        setMandiRates(JSON.parse(savedRates));
+        setEditRates(JSON.parse(savedRates));
+      } catch (e) {}
+    }
+
+    if (savedTime) {
+      setLastUpdated(savedTime);
+    } else {
+      setLastUpdated(new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }));
+    }
+  }, []);
+
+  // Handle Admin Authentication & Rate Save
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (adminKey === "12082005") {
+      setIsAdminAuthenticated(true);
+    } else {
+      alert("Incorrect Access Key! Enter '58b'");
+    }
+  };
+
+  const handleSaveRates = (e: React.FormEvent) => {
+    e.preventDefault();
+    const currentTime = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    setMandiRates(editRates);
+    setLastUpdated(currentTime);
+    localStorage.setItem("chawla_mandi_rates", JSON.stringify(editRates));
+    localStorage.setItem("chawla_mandi_time", currentTime);
+    setShowAdminModal(false);
+    setIsAdminAuthenticated(false);
+    setAdminKey("");
+  };
+
   // Calculations
-  const cropData = MANDI_RATES[selectedCrop];
+  const cropData = mandiRates[selectedCrop];
+  const avgRate = Math.round((cropData.minRate + cropData.maxRate) / 2);
   const calcData = CROP_CALC_DATA[selectedCrop];
   const totalSeedReq = (bighas * calcData.seedPerBigha).toFixed(1);
   const totalDAPReq = (bighas * calcData.dAPPerBigha).toFixed(1);
   const totalUreaReq = (bighas * calcData.ureaPerBigha).toFixed(1);
   const estYieldQuintals = (bighas * calcData.yieldPerBigha).toFixed(1);
-  const estGrossIncome = (parseFloat(estYieldQuintals) * cropData.rate).toLocaleString("en-IN");
+  const estGrossIncome = (parseFloat(estYieldQuintals) * avgRate).toLocaleString("en-IN");
 
   const filteredProducts = PRODUCTS.filter(
     (p) => productCategory === "all" || p.category === productCategory
@@ -204,22 +255,36 @@ export default function ChawlaTradingWebsite() {
       <section id="mandi-bhav" className="py-12 px-4 sm:px-8 max-w-5xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <span className="text-emerald-700 text-xs font-extrabold uppercase tracking-wider">Live Daily Updates</span>
+            <div className="flex items-center gap-2">
+              <span className="text-emerald-700 text-xs font-extrabold uppercase tracking-wider">Live Daily Updates</span>
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md font-bold">
+                Updated: {lastUpdated}
+              </span>
+            </div>
             <h3 className="text-2xl font-black text-slate-900 mt-1">Gajsinghpur Mandi Rates (मंडी भाव)</h3>
-            <p className="text-slate-500 text-xs mt-0.5">Rates updated daily for Shop 58-B auctions (in ₹ / Quintal)</p>
+            <p className="text-slate-500 text-xs mt-0.5">Auction ranges for Shop 58-B (in ₹ / Quintal)</p>
           </div>
 
-          <button
-            onClick={() => setShowAlertModal(true)}
-            className="inline-flex items-center gap-2 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer self-start sm:self-auto"
-          >
-            <span>💬 Get Daily Rates on WhatsApp</span>
-          </button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              onClick={() => setShowAdminModal(true)}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-xs px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              ✏️ Update Daily Rates
+            </button>
+
+            <button
+              onClick={() => setShowAlertModal(true)}
+              className="inline-flex items-center gap-2 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              <span>💬 Get Rates on WhatsApp</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {(Object.keys(MANDI_RATES) as CropKey[]).map((key) => {
-            const item = MANDI_RATES[key];
+          {(Object.keys(mandiRates) as CropKey[]).map((key) => {
+            const item = mandiRates[key];
             return (
               <div
                 key={key}
@@ -235,26 +300,48 @@ export default function ChawlaTradingWebsite() {
                   </span>
                 </div>
 
-                <div className="mt-4 flex items-baseline justify-between">
-                  <div>
-                    <span className="text-2xl font-black text-emerald-800">₹{item.rate.toLocaleString("en-IN")}</span>
-                    <span className="text-[10px] text-slate-400 font-medium"> / Qtl</span>
+                <div className="mt-4">
+                  <div className="flex items-baseline justify-between">
+                    <div>
+                      <span className="text-xl font-black text-emerald-800">
+                        ₹{item.minRate.toLocaleString("en-IN")} - ₹{item.maxRate.toLocaleString("en-IN")}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-medium block">Range / Qtl</span>
+                    </div>
+                    <span
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                        item.trend === "up"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : item.trend === "down"
+                          ? "bg-rose-100 text-rose-800"
+                          : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {item.change}
+                    </span>
                   </div>
-                  <span
-                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                      item.trend === "up"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : item.trend === "down"
-                        ? "bg-rose-100 text-rose-800"
-                        : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {item.change}
-                  </span>
                 </div>
               </div>
             );
           })}
+        </div>
+
+        {/* Live Disclaimer Footnote */}
+        <div className="mt-4 p-3 bg-amber-50/80 border border-amber-200/60 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900">
+          <div className="flex items-start gap-2">
+            <span className="text-base">ℹ️</span>
+            <p className="leading-snug">
+              <strong>Quality Note:</strong> Actual payout varies depending on morning auction bidding, grain size, and moisture content at Shop 58-B.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/919414506063?text=Hello,%20I%20want%20to%20confirm%20today's%20exact%20mandi%20rate%20for%20my%20crop"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold px-3 py-1.5 rounded-xl transition whitespace-nowrap text-[11px]"
+          >
+            Confirm Exact Rate 💬
+          </a>
         </div>
       </section>
 
@@ -273,7 +360,7 @@ export default function ChawlaTradingWebsite() {
               <div>
                 <label className="text-slate-800 font-bold text-xs mb-2 block">1. Select Target Crop (फसल रखें)</label>
                 <div className="grid grid-cols-2 gap-2">
-                  {(Object.keys(MANDI_RATES) as CropKey[]).map((key) => (
+                  {(Object.keys(mandiRates) as CropKey[]).map((key) => (
                     <button
                       key={key}
                       onClick={() => setSelectedCrop(key)}
@@ -283,7 +370,7 @@ export default function ChawlaTradingWebsite() {
                           : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                       }`}
                     >
-                      {MANDI_RATES[key].name} ({MANDI_RATES[key].hindiName})
+                      {mandiRates[key].name} ({mandiRates[key].hindiName})
                     </button>
                   ))}
                 </div>
@@ -314,7 +401,7 @@ export default function ChawlaTradingWebsite() {
             <div className="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
               <h4 className="font-extrabold text-slate-900 text-sm border-b border-slate-100 pb-3 flex justify-between items-center">
                 <span>Calculated Inputs for {bighas} Bigha ({cropData.name})</span>
-                <span className="text-emerald-700 text-xs font-bold">@ ₹{cropData.rate}/Qtl</span>
+                <span className="text-emerald-700 text-xs font-bold">@ Avg ₹{avgRate}/Qtl</span>
               </h4>
 
               <div className="grid grid-cols-3 gap-3 text-center">
@@ -358,7 +445,6 @@ export default function ChawlaTradingWebsite() {
             <p className="text-slate-500 text-xs mt-0.5">Available directly at Shop 58-B, Dhan Mandi</p>
           </div>
 
-          {/* Filter Pills */}
           <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1 text-xs font-bold self-start sm:self-auto">
             <button
               onClick={() => setProductCategory("all")}
@@ -478,6 +564,96 @@ export default function ChawlaTradingWebsite() {
           </form>
         </div>
       </section>
+
+      {/* --- ADMIN RATE MANAGER MODAL --- */}
+      {showAdminModal && (
+        <div
+          className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setShowAdminModal(false)}
+        >
+          <div
+            className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl flex flex-col max-w-md w-full my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-slate-900">⚙️ Shop 58-B Rate Manager</h3>
+              <button
+                onClick={() => setShowAdminModal(false)}
+                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {!isAdminAuthenticated ? (
+              <form onSubmit={handleAdminLogin} className="space-y-4 text-xs">
+                <p className="text-slate-500">Enter Access PIN to edit today's live rates:</p>
+                <input
+                  type="password"
+                  required
+                  value={adminKey}
+                  onChange={(e) => setAdminKey(e.target.value)}
+                  placeholder="Enter Passkey (Hint: 58b)"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:border-emerald-600"
+                />
+                <button
+                  type="submit"
+                  className="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800 transition cursor-pointer"
+                >
+                  Authenticate
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleSaveRates} className="space-y-4 text-xs">
+                <p className="text-emerald-700 font-bold">Update Min / Max Rates (₹/Quintal):</p>
+
+                {(Object.keys(editRates) as CropKey[]).map((key) => (
+                  <div key={key} className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <span className="font-bold text-slate-800 block">{editRates[key].name} ({editRates[key].hindiName})</span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[10px] text-slate-500 block">Min Rate</label>
+                        <input
+                          type="number"
+                          value={editRates[key].minRate}
+                          onChange={(e) =>
+                            setEditRates({
+                              ...editRates,
+                              [key]: { ...editRates[key], minRate: Number(e.target.value) },
+                            })
+                          }
+                          className="w-full bg-white border border-slate-200 rounded-lg p-1.5 font-bold text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-500 block">Max Rate</label>
+                        <input
+                          type="number"
+                          value={editRates[key].maxRate}
+                          onChange={(e) =>
+                            setEditRates({
+                              ...editRates,
+                              [key]: { ...editRates[key], maxRate: Number(e.target.value) },
+                            })
+                          }
+                          className="w-full bg-white border border-slate-200 rounded-lg p-1.5 font-bold text-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  type="submit"
+                  className="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800 transition cursor-pointer"
+                >
+                  Save & Publish Live Rates
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* WhatsApp Alert Subscription Modal */}
       {showAlertModal && (
