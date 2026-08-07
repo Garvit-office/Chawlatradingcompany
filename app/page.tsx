@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 
-// --- TYPES & TRANSLATIONS ---
+
 type CropKey = "wheat" | "mustard" | "gram" | "guar";
 
 interface MandiCrop {
@@ -140,10 +140,10 @@ export default function ChawlaTradingWebsite() {
             </div>
             <div>
               <h1 className="text-slate-900 font-black text-base sm:text-lg leading-tight tracking-tight">
-                Chawla Trading Co.
+                Chawla Trading Company
               </h1>
               <p className="text-emerald-700 text-[11px] font-bold tracking-wide uppercase">
-                Grain Merchant & Agriculture Hub
+                Grain Merchant & Commission Agent
               </p>
             </div>
           </div>
