@@ -22,7 +22,6 @@ const INITIAL_MANDI_RATES: Record<CropKey, MandiCrop> = {
   guar: { name: "Guar", hindiName: "ग्वार", minRate: 5300, maxRate: 5400, change: "₹0", trend: "stable", category: "Commercial Crop" },
 };
 
-// Seed & Fertilizer benchmarks per Bigha
 const CROP_CALC_DATA: Record<CropKey, { seedPerBighaKg: number; dAPPerBigha: number; ureaPerBigha: number; yieldPerBigha: number }> = {
   wheat: { seedPerBighaKg: 30, dAPPerBigha: 12.5, ureaPerBigha: 25, yieldPerBigha: 12 },
   mustard: { seedPerBighaKg: 0.8, dAPPerBigha: 8, ureaPerBigha: 15, yieldPerBigha: 6 },
@@ -104,7 +103,8 @@ export default function ChawlaTradingWebsite() {
   // Admin Modal States
   const [showAdminModal, setShowAdminModal] = useState<boolean>(false);
   const [adminKey, setAdminKey] = useState<string>("");
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string>("");
   const [editRates, setEditRates] = useState<Record<CropKey, MandiCrop>>(INITIAL_MANDI_RATES);
 
   // Calculator States
@@ -137,32 +137,44 @@ export default function ChawlaTradingWebsite() {
     }
   }, []);
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleSaveRatesSecure = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminKey === "58b") {
-      setIsAdminAuthenticated(true);
-    } else {
-      alert("Incorrect Access Key! Enter '58b'");
-    }
-  };
+    setIsSubmitting(true);
+    setAuthError("");
 
-  const handleSaveRates = (e: React.FormEvent) => {
-    e.preventDefault();
-    const currentTime = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-    setMandiRates(editRates);
-    setLastUpdated(currentTime);
-    localStorage.setItem("chawla_mandi_rates", JSON.stringify(editRates));
-    localStorage.setItem("chawla_mandi_time", currentTime);
-    setShowAdminModal(false);
-    setIsAdminAuthenticated(false);
-    setAdminKey("");
+    try {
+      const res = await fetch("/api/update-rates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pin: adminKey,
+          rates: editRates,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setMandiRates(editRates);
+        setLastUpdated(data.updatedAt);
+        localStorage.setItem("chawla_mandi_rates", JSON.stringify(editRates));
+        localStorage.setItem("chawla_mandi_time", data.updatedAt);
+        setShowAdminModal(false);
+        setAdminKey("");
+      } else {
+        setAuthError(data.error || "Authentication failed!");
+      }
+    } catch (err) {
+      setAuthError("Network error. Try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const cropData = mandiRates[selectedCrop];
   const avgRate = Math.round((cropData.minRate + cropData.maxRate) / 2);
   const calcData = CROP_CALC_DATA[selectedCrop];
   
-  // Requirement Calculations based on user's exact per-Bigha figures
   const totalSeedReqKg = (bighas * calcData.seedPerBighaKg).toFixed(1);
   const totalDAPReq = (bighas * calcData.dAPPerBigha).toFixed(1);
   const totalUreaReq = (bighas * calcData.ureaPerBigha).toFixed(1);
@@ -215,7 +227,6 @@ export default function ChawlaTradingWebsite() {
             </div>
           </div>
 
-          {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
             <a href="#mandi-bhav" className="hover:text-emerald-700 transition">Mandi Bhav</a>
             <a href="#calculator" className="hover:text-emerald-700 transition">Land Calculator</a>
@@ -241,7 +252,6 @@ export default function ChawlaTradingWebsite() {
           </div>
         </div>
 
-        {/* Mobile Slide Drawer Menu */}
         {mobileMenuOpen && (
           <nav className="md:hidden pt-3 pb-2 border-t border-slate-100 mt-2 flex flex-col gap-2.5 text-xs font-bold text-slate-700">
             <a href="#mandi-bhav" onClick={() => setMobileMenuOpen(false)} className="p-2 hover:bg-emerald-50 rounded-lg transition">
@@ -389,7 +399,7 @@ export default function ChawlaTradingWebsite() {
         </div>
       </section>
 
-      {/* --- FEATURE 2: UPDATED FARMER INPUT & PROFIT CALCULATOR --- */}
+      {/* --- FEATURE 2: FARMER INPUT & PROFIT CALCULATOR --- */}
       <section id="calculator" className="py-8 sm:py-12 px-3 sm:px-4 bg-white border-y border-slate-200/80">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-6 sm:mb-8">
@@ -399,7 +409,6 @@ export default function ChawlaTradingWebsite() {
           </div>
 
           <div className="bg-[#F8FAF8] border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
-            {/* Input Controls */}
             <div className="md:col-span-5 space-y-4 sm:space-y-5">
               <div>
                 <label className="text-slate-800 font-bold text-xs mb-2 block">1. Select Target Crop (फसल देखें)</label>
@@ -441,7 +450,6 @@ export default function ChawlaTradingWebsite() {
               </div>
             </div>
 
-            {/* Calculated Output Display */}
             <div className="md:col-span-7 bg-white border border-slate-200 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-sm space-y-3 sm:space-y-4">
               <h4 className="font-extrabold text-slate-900 text-xs sm:text-sm border-b border-slate-100 pb-2.5 flex justify-between items-center flex-wrap gap-1">
                 <span>Calculated Inputs for {bighas} Bigha ({cropData.name})</span>
@@ -609,7 +617,7 @@ export default function ChawlaTradingWebsite() {
         </div>
       </section>
 
-      {/* --- ADMIN RATE MANAGER MODAL --- */}
+      {/* --- SECURE ADMIN RATE MANAGER MODAL --- */}
       {showAdminModal && (
         <div
           className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
@@ -629,72 +637,66 @@ export default function ChawlaTradingWebsite() {
               </button>
             </div>
 
-            {!isAdminAuthenticated ? (
-              <form onSubmit={handleAdminLogin} className="space-y-4 text-xs">
-                <p className="text-slate-500">Enter Access PIN to edit today's live rates:</p>
+            <form onSubmit={handleSaveRatesSecure} className="space-y-3.5 text-xs">
+              <div>
+                <label className="text-slate-700 font-bold block mb-1">Server Passkey PIN</label>
                 <input
                   type="password"
                   required
                   value={adminKey}
                   onChange={(e) => setAdminKey(e.target.value)}
-                  placeholder="Enter Passkey (Hint: 58b)"
+                  placeholder="Enter Server Access PIN"
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 focus:outline-none focus:border-emerald-600"
                 />
-                <button
-                  type="submit"
-                  className="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800 transition cursor-pointer"
-                >
-                  Authenticate
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleSaveRates} className="space-y-3.5 text-xs">
-                <p className="text-emerald-700 font-bold">Update Min / Max Rates (₹/Quintal):</p>
+                {authError && <p className="text-rose-600 font-semibold text-[11px] mt-1">{authError}</p>}
+              </div>
 
-                {(Object.keys(editRates) as CropKey[]).map((key) => (
-                  <div key={key} className="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-200 space-y-1.5">
-                    <span className="font-bold text-slate-800 block">{editRates[key].name} ({editRates[key].hindiName})</span>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="text-[10px] text-slate-500 block">Min Rate</label>
-                        <input
-                          type="number"
-                          value={editRates[key].minRate}
-                          onChange={(e) =>
-                            setEditRates({
-                              ...editRates,
-                              [key]: { ...editRates[key], minRate: Number(e.target.value) },
-                            })
-                          }
-                          className="w-full bg-white border border-slate-200 rounded-lg p-1.5 font-bold text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] text-slate-500 block">Max Rate</label>
-                        <input
-                          type="number"
-                          value={editRates[key].maxRate}
-                          onChange={(e) =>
-                            setEditRates({
-                              ...editRates,
-                              [key]: { ...editRates[key], maxRate: Number(e.target.value) },
-                            })
-                          }
-                          className="w-full bg-white border border-slate-200 rounded-lg p-1.5 font-bold text-slate-900"
-                        />
-                      </div>
+              <p className="text-emerald-700 font-bold border-t border-slate-100 pt-3">Update Min / Max Rates (₹/Quintal):</p>
+
+              {(Object.keys(editRates) as CropKey[]).map((key) => (
+                <div key={key} className="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-200 space-y-1.5">
+                  <span className="font-bold text-slate-800 block">{editRates[key].name} ({editRates[key].hindiName})</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] text-slate-500 block">Min Rate</label>
+                      <input
+                        type="number"
+                        value={editRates[key].minRate}
+                        onChange={(e) =>
+                          setEditRates({
+                            ...editRates,
+                            [key]: { ...editRates[key], minRate: Number(e.target.value) },
+                          })
+                        }
+                        className="w-full bg-white border border-slate-200 rounded-lg p-1.5 font-bold text-slate-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-500 block">Max Rate</label>
+                      <input
+                        type="number"
+                        value={editRates[key].maxRate}
+                        onChange={(e) =>
+                          setEditRates({
+                            ...editRates,
+                            [key]: { ...editRates[key], maxRate: Number(e.target.value) },
+                          })
+                        }
+                        className="w-full bg-white border border-slate-200 rounded-lg p-1.5 font-bold text-slate-900"
+                      />
                     </div>
                   </div>
-                ))}
+                </div>
+              ))}
 
-                <button
-                  type="submit"
-                  className="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800 transition cursor-pointer"
-                >
-                  Save & Publish Live Rates
-                </button>
-              </form>
-            )}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800 transition cursor-pointer disabled:opacity-50"
+              >
+                {isSubmitting ? "Publishing..." : "Save & Sync Live Rates"}
+              </button>
+            </form>
           </div>
         </div>
       )}
