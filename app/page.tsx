@@ -100,13 +100,6 @@ export default function ChawlaTradingWebsite() {
   const [mandiRates, setMandiRates] = useState<Record<CropKey, MandiCrop>>(INITIAL_MANDI_RATES);
   const [lastUpdated, setLastUpdated] = useState<string>("");
 
-  // Admin Modal
-  const [showAdminModal, setShowAdminModal] = useState(false);
-  const [adminKey, setAdminKey] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [authError, setAuthError] = useState("");
-  const [editRates, setEditRates] = useState<Record<CropKey, MandiCrop>>(INITIAL_MANDI_RATES);
-
   // Calculator
   const [bighas, setBighas] = useState<number>(5);
   const [selectedCrop, setSelectedCrop] = useState<CropKey>("wheat");
@@ -130,7 +123,6 @@ export default function ChawlaTradingWebsite() {
       .then((data) => {
         if (data.rates) {
           setMandiRates(data.rates);
-          setEditRates(data.rates);
         }
         if (data.updatedAt) {
           setLastUpdated(data.updatedAt);
@@ -146,66 +138,6 @@ export default function ChawlaTradingWebsite() {
         );
       });
   }, []);
-
-  const openAdminModal = () => {
-    setEditRates(mandiRates);
-    setAuthError("");
-    setAdminKey("");
-    setShowAdminModal(true);
-  };
-
-  const handleSaveRatesSecure = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setAuthError("");
-
-    try {
-      const res = await fetch("/api/update-rates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pin: adminKey,
-          rates: editRates,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        const updatedAt =
-          data.updatedAt ||
-          new Date().toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          });
-        setMandiRates(editRates);
-        setLastUpdated(updatedAt);
-        setShowAdminModal(false);
-        setAdminKey("");
-      } else {
-        setAuthError(data.error || "Invalid PIN. Please try again.");
-      }
-    } catch {
-      setAuthError("Network error. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleRateFieldChange = (
-    key: CropKey,
-    field: "minRate" | "maxRate" | "change" | "trend",
-    value: string
-  ) => {
-    setEditRates((prev) => ({
-      ...prev,
-      [key]: {
-        ...prev[key],
-        [field]: field === "minRate" || field === "maxRate" ? Number(value) || 0 : value,
-      },
-    }));
-  };
 
   const updateBighas = (next: number) => {
     if (Number.isNaN(next)) return;
@@ -372,14 +304,9 @@ export default function ChawlaTradingWebsite() {
               मंडी भाव (₹ / Quintal) {lastUpdated ? `· Updated ${lastUpdated}` : ""}
             </p>
           </div>
-          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
-              onClick={openAdminModal}
-              className="min-h-[40px] text-xs font-semibold text-stone-700 bg-white border border-stone-300 active:bg-stone-100 px-3.5 py-2 rounded-lg transition cursor-pointer"
-            >
-              Update Rates
-            </button>
-            <button
+              type="button"
               onClick={() => setShowAlertModal(true)}
               className="min-h-[40px] text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 active:bg-emerald-100 px-3.5 py-2 rounded-lg transition cursor-pointer"
             >
@@ -928,13 +855,7 @@ export default function ChawlaTradingWebsite() {
               <a href="#mandi-bhav" className="hover:text-stone-300 transition">Mandi Rates</a>
               <a href="#calculator" className="hover:text-stone-300 transition">Calculator</a>
               <a href="#catalog" className="hover:text-stone-300 transition">Seeds &amp; Inputs</a>
-              <button
-                type="button"
-                onClick={openAdminModal}
-                className="hover:text-stone-300 transition cursor-pointer"
-              >
-                Admin Update
-              </button>
+              <a href="/admin" className="hover:text-stone-300 transition">Admin Panel</a>
             </div>
           </div>
         </div>
@@ -944,113 +865,4 @@ export default function ChawlaTradingWebsite() {
       {showAlertModal && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white border border-stone-200 rounded-2xl max-w-sm w-full p-5 shadow-xl">
-            <h3 className="font-bold text-stone-900 text-base">Daily WhatsApp Mandi Alerts</h3>
-            <p className="text-xs text-stone-500 mt-1">
-              Get morning Gajsinghpur auction updates for wheat, mustard, gram, and guar.
-            </p>
-            {alertSubscribed ? (
-              <p className="text-sm font-semibold text-emerald-800 py-4">Opening WhatsApp…</p>
-            ) : (
-              <form onSubmit={handleAlertSubscribe} className="mt-4 space-y-3">
-                <input
-                  type="tel"
-                  required
-                  value={whatsappPhone}
-                  onChange={(e) => setWhatsappPhone(e.target.value)}
-                  placeholder="Enter 10-digit WhatsApp number"
-                  className="w-full h-11 border border-stone-300 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-700"
-                />
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowAlertModal(false)}
-                    className="px-4 py-2 text-xs font-semibold text-stone-600 rounded-lg hover:bg-stone-100 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 rounded-lg hover:bg-emerald-900 cursor-pointer"
-                  >
-                    Subscribe
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Admin Rates Modal */}
-      {showAdminModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-stone-200 rounded-2xl max-w-xl w-full p-5 shadow-xl my-8">
-            <h3 className="font-bold text-stone-900 text-base">Update Mandi Rates</h3>
-            <form onSubmit={handleSaveRatesSecure} className="mt-4 space-y-3">
-              {(Object.keys(editRates) as CropKey[]).map((key) => (
-                <div key={key} className="grid grid-cols-12 gap-2 items-center text-xs">
-                  <span className="col-span-3 font-semibold text-stone-800">{editRates[key].name}</span>
-                  <input
-                    type="number"
-                    value={editRates[key].minRate}
-                    onChange={(e) => handleRateFieldChange(key, "minRate", e.target.value)}
-                    placeholder="Min"
-                    className="col-span-2 h-9 border border-stone-300 rounded-lg px-2"
-                  />
-                  <input
-                    type="number"
-                    value={editRates[key].maxRate}
-                    onChange={(e) => handleRateFieldChange(key, "maxRate", e.target.value)}
-                    placeholder="Max"
-                    className="col-span-2 h-9 border border-stone-300 rounded-lg px-2"
-                  />
-                  <input
-                    type="text"
-                    value={editRates[key].change}
-                    onChange={(e) => handleRateFieldChange(key, "change", e.target.value)}
-                    placeholder="+₹20"
-                    className="col-span-2 h-9 border border-stone-300 rounded-lg px-2"
-                  />
-                  <select
-                    value={editRates[key].trend}
-                    onChange={(e) => handleRateFieldChange(key, "trend", e.target.value)}
-                    className="col-span-3 h-9 border border-stone-300 rounded-lg px-1.5 bg-white"
-                  >
-                    <option value="up">Up</option>
-                    <option value="down">Down</option>
-                    <option value="stable">Stable</option>
-                  </select>
-                </div>
-              ))}
-              <input
-                type="password"
-                required
-                value={adminKey}
-                onChange={(e) => setAdminKey(e.target.value)}
-                placeholder="Admin PIN"
-                className="w-full h-11 border border-stone-300 rounded-xl px-3.5 text-sm mt-2"
-              />
-              {authError && <p className="text-xs text-rose-600 font-medium">{authError}</p>}
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAdminModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-stone-600 rounded-lg hover:bg-stone-100 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 rounded-lg hover:bg-emerald-900 disabled:opacity-50 cursor-pointer"
-                >
-                  {isSubmitting ? "Saving..." : "Save Rates"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+            <h3 className
