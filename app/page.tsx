@@ -209,6 +209,11 @@ export default function ChawlaTradingWebsite() {
     }));
   };
 
+  const updateBighas = (next: number) => {
+    if (Number.isNaN(next)) return;
+    setBighas(Math.min(100, Math.max(1, next)));
+  };
+
   const cropData = mandiRates[selectedCrop];
   const avgRate = Math.round((cropData.minRate + cropData.maxRate) / 2);
   const calcData = CROP_CALC_DATA[selectedCrop];
@@ -255,12 +260,19 @@ export default function ChawlaTradingWebsite() {
     setInquiryMessage("");
   };
 
+  const trendBadgeClass = (trend: MandiCrop["trend"]) =>
+    trend === "up"
+      ? "bg-emerald-50 text-emerald-800 border border-emerald-200/70"
+      : trend === "down"
+      ? "bg-rose-50 text-rose-700 border border-rose-200/70"
+      : "bg-stone-100 text-stone-600 border border-stone-200/70";
+
   return (
     <div className="min-h-screen bg-[#F7F8F6] text-stone-900 font-sans antialiased">
       {/* Header */}
-      <header className="bg-white border-b border-stone-200 sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <a href="#" className="flex items-center gap-3 min-w-0">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-stone-200 sticky top-0 z-40">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <a href="#" className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0">
               <Image src="/favicon.ico" alt="Chawla Trading Company" width={22} height={22} className="object-contain" />
             </div>
@@ -269,7 +281,7 @@ export default function ChawlaTradingWebsite() {
                 Chawla Trading Company
               </span>
               <span className="block text-[11px] text-stone-500 leading-tight truncate">
-                Shop 58-B, Gajsinghpur Dhan Mandi
+                Shop 58-B, Gajsinghpur Mandi
               </span>
             </div>
           </a>
@@ -277,21 +289,22 @@ export default function ChawlaTradingWebsite() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-stone-600">
             <a href="#mandi-bhav" className="hover:text-emerald-800 transition">Mandi Rates</a>
             <a href="#calculator" className="hover:text-emerald-800 transition">Calculator</a>
-            <a href="#catalog" className="hover:text-emerald-800 transition">Seeds & Inputs</a>
+            <a href="#catalog" className="hover:text-emerald-800 transition">Seeds &amp; Inputs</a>
             <a href="#contact" className="hover:text-emerald-800 transition">Contact</a>
           </nav>
 
           <div className="flex items-center gap-2 flex-shrink-0">
             <a
               href={PHONE_TEL}
-              className="bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap"
+              className="hidden md:inline-flex bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold px-4 py-2 rounded-lg transition whitespace-nowrap"
             >
               Call {PHONE_DISPLAY}
             </a>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50"
+              className="md:hidden min-h-[40px] px-3 rounded-lg border border-stone-200 text-sm font-semibold text-stone-700 active:bg-stone-100"
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? "Close" : "Menu"}
             </button>
@@ -299,18 +312,18 @@ export default function ChawlaTradingWebsite() {
         </div>
 
         {mobileMenuOpen && (
-          <nav className="md:hidden border-t border-stone-200 bg-white px-4 py-3 flex flex-col gap-1 text-sm font-medium text-stone-700">
-            <a href="#mandi-bhav" onClick={() => setMobileMenuOpen(false)} className="py-2 px-2 rounded-md hover:bg-stone-50">
-              Mandi Rates
+          <nav className="md:hidden border-t border-stone-200 bg-white px-4 py-2 flex flex-col text-sm font-medium text-stone-800 shadow-lg">
+            <a href="#mandi-bhav" onClick={() => setMobileMenuOpen(false)} className="py-3.5 border-b border-stone-100">
+              Mandi Rates (मंडी भाव)
             </a>
-            <a href="#calculator" onClick={() => setMobileMenuOpen(false)} className="py-2 px-2 rounded-md hover:bg-stone-50">
+            <a href="#calculator" onClick={() => setMobileMenuOpen(false)} className="py-3.5 border-b border-stone-100">
               Land Calculator
             </a>
-            <a href="#catalog" onClick={() => setMobileMenuOpen(false)} className="py-2 px-2 rounded-md hover:bg-stone-50">
-              Seeds & Inputs
+            <a href="#catalog" onClick={() => setMobileMenuOpen(false)} className="py-3.5 border-b border-stone-100">
+              Seeds &amp; Fertilizers
             </a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-2 px-2 rounded-md hover:bg-stone-50">
-              Contact
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-3.5">
+              Trade Inquiry
             </a>
           </nav>
         )}
@@ -318,72 +331,90 @@ export default function ChawlaTradingWebsite() {
 
       {/* Hero */}
       <section className="bg-white border-b border-stone-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-3">
-            Grain Merchant & Commission Agent · Prop. Hari Krishan Chawla (Honey)
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-16">
+          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-2.5">
+            Prop. Hari Krishan Chawla (Honey)
           </p>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 max-w-2xl leading-[1.12]">
-            Daily mandi rates, fair auction weighing, and certified farm inputs.
+          <h1 className="text-2xl sm:text-5xl font-bold tracking-tight text-stone-900 max-w-2xl leading-[1.15]">
+            Daily mandi rates, fair weighing, and certified farm inputs.
           </h1>
-          <p className="text-stone-600 text-sm sm:text-base mt-4 max-w-xl leading-relaxed">
-            Serving farmers across Gajsinghpur with transparent bidding, prompt cash/NEFT settlement, and genuine hybrid seeds and fertilizers.
+          <p className="text-stone-600 text-sm sm:text-base mt-3 max-w-xl leading-relaxed">
+            Grain merchant &amp; commission agent in Gajsinghpur. Transparent bidding, quick cash/NEFT settlement, and genuine hybrid seeds.
           </p>
 
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
             <a
               href="#mandi-bhav"
-              className="bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-3 rounded-lg transition"
+              className="w-full sm:w-auto text-center bg-emerald-800 hover:bg-emerald-900 active:bg-emerald-950 text-white text-sm font-semibold px-5 py-3.5 rounded-xl transition"
             >
               View Today&apos;s Rates
             </a>
             <a
               href="#calculator"
-              className="bg-stone-100 hover:bg-stone-200 text-stone-900 text-sm font-semibold px-5 py-3 rounded-lg transition"
+              className="w-full sm:w-auto text-center bg-stone-100 hover:bg-stone-200 active:bg-stone-300 text-stone-900 text-sm font-semibold px-5 py-3.5 rounded-xl transition"
             >
               Open Land Calculator
-            </a>
-            <a
-              href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hello Chawla Trading Company, I have a query regarding today's mandi rate.")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border border-stone-300 hover:border-stone-400 text-stone-800 text-sm font-semibold px-5 py-3 rounded-lg transition"
-            >
-              WhatsApp Us
             </a>
           </div>
         </div>
       </section>
 
       {/* Mandi Rates */}
-      <section id="mandi-bhav" className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <section id="mandi-bhav" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 scroll-mt-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
           <div>
-            <h2 className="text-2xl font-bold text-stone-900">Gajsinghpur Mandi Rates</h2>
-            <p className="text-sm text-stone-500 mt-1">
-              मंडी भाव (₹ per Quintal) {lastUpdated ? `· Updated ${lastUpdated}` : ""}
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-900">Gajsinghpur Mandi Rates</h2>
+            <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
+              मंडी भाव (₹ / Quintal) {lastUpdated ? `· Updated ${lastUpdated}` : ""}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
             <button
               onClick={openAdminModal}
-              className="text-xs font-semibold text-stone-700 bg-white border border-stone-300 hover:bg-stone-50 px-3.5 py-2 rounded-lg transition cursor-pointer"
+              className="min-h-[40px] text-xs font-semibold text-stone-700 bg-white border border-stone-300 active:bg-stone-100 px-3.5 py-2 rounded-lg transition cursor-pointer"
             >
               Update Rates
             </button>
             <button
               onClick={() => setShowAlertModal(true)}
-              className="text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 px-3.5 py-2 rounded-lg transition cursor-pointer"
+              className="min-h-[40px] text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 active:bg-emerald-100 px-3.5 py-2 rounded-lg transition cursor-pointer"
             >
-              WhatsApp Rate Alerts
+              WhatsApp Alerts
             </button>
           </div>
         </div>
 
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
-          <div className="grid grid-cols-12 px-4 sm:px-6 py-3 bg-stone-50 border-b border-stone-200 text-xs font-semibold text-stone-500 uppercase tracking-wide">
-            <div className="col-span-5 sm:col-span-4">Crop</div>
-            <div className="col-span-5 sm:col-span-5">Auction Range (₹ / Qtl)</div>
-            <div className="col-span-2 sm:col-span-3 text-right">Change</div>
+        {/* Mobile Cards */}
+        <div className="grid grid-cols-1 gap-2.5 sm:hidden">
+          {(Object.keys(mandiRates) as CropKey[]).map((key) => {
+            const item = mandiRates[key];
+            return (
+              <div key={key} className="bg-white border border-stone-200 rounded-xl p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-bold text-stone-900 text-base leading-tight">{item.name}</div>
+                  <div className="text-xs text-stone-500 mt-0.5">
+                    {item.hindiName} · {item.category}
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <div className="font-bold text-stone-900 text-base tabular-nums">
+                    ₹{item.minRate.toLocaleString("en-IN")} – ₹{item.maxRate.toLocaleString("en-IN")}
+                  </div>
+                  <span className={`inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-md tabular-nums ${trendBadgeClass(item.trend)}`}>
+                    {item.change}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop / Tablet Table */}
+        <div className="hidden sm:block bg-white border border-stone-200 rounded-xl overflow-hidden">
+          <div className="grid grid-cols-12 px-6 py-3 bg-stone-50 border-b border-stone-200 text-xs font-semibold text-stone-500 uppercase tracking-wide">
+            <div className="col-span-4">Crop</div>
+            <div className="col-span-5">Auction Range (₹ / Qtl)</div>
+            <div className="col-span-3 text-right">Change</div>
           </div>
 
           {(Object.keys(mandiRates) as CropKey[]).map((key) => {
@@ -391,25 +422,17 @@ export default function ChawlaTradingWebsite() {
             return (
               <div
                 key={key}
-                className="grid grid-cols-12 items-center px-4 sm:px-6 py-4 border-b border-stone-100 last:border-b-0 hover:bg-stone-50/70 transition"
+                className="grid grid-cols-12 items-center px-6 py-4 border-b border-stone-100 last:border-b-0 hover:bg-stone-50/70 transition"
               >
-                <div className="col-span-5 sm:col-span-4 pr-2">
-                  <div className="font-semibold text-stone-900 text-sm sm:text-base">{item.name}</div>
+                <div className="col-span-4 pr-2">
+                  <div className="font-semibold text-stone-900 text-base">{item.name}</div>
                   <div className="text-xs text-stone-500">{item.hindiName} · {item.category}</div>
                 </div>
-                <div className="col-span-5 sm:col-span-5 font-bold text-stone-900 text-sm sm:text-lg tabular-nums">
+                <div className="col-span-5 font-bold text-stone-900 text-lg tabular-nums">
                   ₹{item.minRate.toLocaleString("en-IN")} – ₹{item.maxRate.toLocaleString("en-IN")}
                 </div>
-                <div className="col-span-2 sm:col-span-3 text-right">
-                  <span
-                    className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-md tabular-nums ${
-                      item.trend === "up"
-                        ? "bg-emerald-50 text-emerald-800"
-                        : item.trend === "down"
-                        ? "bg-rose-50 text-rose-700"
-                        : "bg-stone-100 text-stone-600"
-                    }`}
-                  >
+                <div className="col-span-3 text-right">
+                  <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-md tabular-nums ${trendBadgeClass(item.trend)}`}>
                     {item.change}
                   </span>
                 </div>
@@ -419,31 +442,31 @@ export default function ChawlaTradingWebsite() {
         </div>
 
         <p className="text-xs text-stone-500 mt-3 leading-relaxed">
-          Final auction price depends on morning bidding, grain quality, and moisture content at Shop 58-B.{" "}
+          Actual payout depends on morning auction bidding, grain quality, and moisture content at Shop 58-B.{" "}
           <a
             href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hello, I want to confirm today's exact mandi rate for my crop.")}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-emerald-800 font-semibold underline underline-offset-2"
           >
-            Confirm your exact rate on WhatsApp
+            Confirm rate on WhatsApp
           </a>
           .
         </p>
       </section>
 
       {/* Calculator */}
-      <section id="calculator" className="bg-white border-y border-stone-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-stone-900">Land Input &amp; Yield Estimator</h2>
-            <p className="text-sm text-stone-500 mt-1">
-              Quick estimate per Bigha: Wheat (30 kg), Mustard (800 g), Gram (12 kg), Guar (1 kg).
+      <section id="calculator" className="bg-white border-y border-stone-200 scroll-mt-16">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-900">Land Input &amp; Yield Estimator</h2>
+            <p className="text-xs sm:text-sm text-stone-500 mt-1">
+              Per Bigha: Wheat (30 kg), Mustard (800 g), Gram (12 kg), Guar (1 kg).
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-            <div className="md:col-span-5 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+            <div className="md:col-span-5 space-y-5">
               <div>
                 <label className="block text-sm font-semibold text-stone-800 mb-2">
                   1. Choose Crop (फसल चुनें)
@@ -453,14 +476,14 @@ export default function ChawlaTradingWebsite() {
                     <button
                       key={key}
                       onClick={() => setSelectedCrop(key)}
-                      className={`p-3 rounded-lg border text-left text-sm font-medium transition cursor-pointer ${
+                      className={`min-h-[56px] p-3 rounded-xl border text-left transition cursor-pointer ${
                         selectedCrop === key
                           ? "bg-emerald-800 text-white border-emerald-800"
-                          : "bg-white text-stone-700 border-stone-200 hover:border-stone-300"
+                          : "bg-white text-stone-700 border-stone-200 active:bg-stone-50"
                       }`}
                     >
-                      <span className="block font-semibold">{mandiRates[key].name}</span>
-                      <span className={`text-xs ${selectedCrop === key ? "text-emerald-100" : "text-stone-500"}`}>
+                      <span className="block text-sm font-semibold leading-tight">{mandiRates[key].name}</span>
+                      <span className={`block text-xs mt-0.5 ${selectedCrop === key ? "text-emerald-100" : "text-stone-500"}`}>
                         {mandiRates[key].hindiName}
                       </span>
                     </button>
@@ -469,69 +492,98 @@ export default function ChawlaTradingWebsite() {
               </div>
 
               <div>
-                <div className="flex justify-between items-center mb-2">
-                  <label htmlFor="bigha-range" className="text-sm font-semibold text-stone-800">
-                    2. Land Size (बीघा)
-                  </label>
-                  <span className="text-base font-bold text-emerald-800 tabular-nums">{bighas} Bigha</span>
+                <label htmlFor="bigha-input" className="block text-sm font-semibold text-stone-800 mb-2">
+                  2. Land Size (बीघा)
+                </label>
+                <div className="flex items-center gap-2 mb-3">
+                  <button
+                    type="button"
+                    onClick={() => updateBighas(bighas - 1)}
+                    aria-label="Decrease Bighas"
+                    className="w-12 h-12 rounded-xl border border-stone-300 bg-white text-xl font-bold text-stone-800 active:bg-stone-100 cursor-pointer flex-shrink-0"
+                  >
+                    −
+                  </button>
+                  <div className="relative flex-1">
+                    <input
+                      id="bigha-input"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={100}
+                      value={bighas}
+                      onChange={(e) => updateBighas(parseInt(e.target.value, 10))}
+                      className="w-full h-12 rounded-xl border border-stone-300 bg-white text-center text-base font-bold text-emerald-900 tabular-nums focus:outline-none focus:border-emerald-700"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-stone-400 pointer-events-none">
+                      Bigha
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => updateBighas(bighas + 1)}
+                    aria-label="Increase Bighas"
+                    className="w-12 h-12 rounded-xl border border-stone-300 bg-white text-xl font-bold text-stone-800 active:bg-stone-100 cursor-pointer flex-shrink-0"
+                  >
+                    +
+                  </button>
                 </div>
                 <input
-                  id="bigha-range"
                   type="range"
                   min={1}
                   max={50}
-                  value={bighas}
-                  onChange={(e) => setBighas(parseInt(e.target.value, 10) || 1)}
+                  value={Math.min(50, bighas)}
+                  onChange={(e) => updateBighas(parseInt(e.target.value, 10) || 1)}
                   className="w-full accent-emerald-800 cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-stone-400 mt-1">
-                  <span>1 Bigha</span>
-                  <span>25 Bigha</span>
-                  <span>50 Bigha</span>
+                <div className="flex justify-between text-[11px] text-stone-400 mt-1">
+                  <span>1</span>
+                  <span>25</span>
+                  <span>50+</span>
                 </div>
               </div>
             </div>
 
-            <div className="md:col-span-7 bg-[#F7F8F6] border border-stone-200 rounded-xl p-5 sm:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-stone-200">
-                <h3 className="font-bold text-stone-900">
-                  Estimate for {bighas} Bigha · {cropData.name}
+            <div className="md:col-span-7 bg-[#F7F8F6] border border-stone-200 rounded-2xl p-4 sm:p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3.5 border-b border-stone-200">
+                <h3 className="font-bold text-stone-900 text-sm sm:text-base">
+                  {bighas} Bigha · {cropData.name}
                 </h3>
                 <span className="text-xs font-medium text-stone-500 tabular-nums">
-                  Avg Rate ₹{avgRate.toLocaleString("en-IN")} / Qtl
+                  Avg ₹{avgRate.toLocaleString("en-IN")} / Qtl
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 py-5 border-b border-stone-200">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4 py-4 border-b border-stone-200">
                 <div>
-                  <span className="block text-xs text-stone-500">Seed Required</span>
-                  <span className="block text-lg sm:text-xl font-bold text-stone-900 mt-0.5 tabular-nums">
+                  <span className="block text-[11px] text-stone-500">Seed</span>
+                  <span className="block text-base sm:text-xl font-bold text-stone-900 mt-0.5 tabular-nums">
                     {totalSeedReqKg} kg
                   </span>
                 </div>
                 <div>
-                  <span className="block text-xs text-stone-500">DAP / NPK / SSP</span>
-                  <span className="block text-lg sm:text-xl font-bold text-stone-900 mt-0.5 tabular-nums">
+                  <span className="block text-[11px] text-stone-500">DAP/NPK/SSP</span>
+                  <span className="block text-base sm:text-xl font-bold text-stone-900 mt-0.5 tabular-nums">
                     {totalDAPReq} kg
                   </span>
                 </div>
                 <div>
-                  <span className="block text-xs text-stone-500">Urea / MOP</span>
-                  <span className="block text-lg sm:text-xl font-bold text-stone-900 mt-0.5 tabular-nums">
+                  <span className="block text-[11px] text-stone-500">Urea/MOP</span>
+                  <span className="block text-base sm:text-xl font-bold text-stone-900 mt-0.5 tabular-nums">
                     {totalUreaReq} kg
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-5">
+              <div className="flex items-center justify-between gap-4 pt-4">
                 <div>
-                  <span className="block text-xs text-stone-500">Estimated Yield</span>
+                  <span className="block text-[11px] text-stone-500">Est. Yield</span>
                   <span className="block text-base font-bold text-stone-900 tabular-nums">
-                    {estYieldQuintals} Quintals
+                    {estYieldQuintals} Qtl
                   </span>
                 </div>
-                <div className="sm:text-right">
-                  <span className="block text-xs text-stone-500">Estimated Gross Value</span>
+                <div className="text-right">
+                  <span className="block text-[11px] text-stone-500">Est. Gross Value</span>
                   <span className="block text-xl font-bold text-emerald-800 tabular-nums">
                     ₹{estGrossIncome}
                   </span>
@@ -543,9 +595,9 @@ export default function ChawlaTradingWebsite() {
                   href={`https://wa.me/${WA_NUMBER}?text=${calcShareText}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block w-full sm:w-auto text-center bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition"
+                  className="block w-full text-center bg-emerald-800 hover:bg-emerald-900 active:bg-emerald-950 text-white text-sm font-semibold px-4 py-3.5 rounded-xl transition"
                 >
-                  Ask Price for This Requirement on WhatsApp
+                  Send Estimate on WhatsApp
                 </a>
               </div>
             </div>
@@ -554,24 +606,24 @@ export default function ChawlaTradingWebsite() {
       </section>
 
       {/* Catalog */}
-      <section id="catalog" className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <section id="catalog" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 scroll-mt-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
           <div>
-            <h2 className="text-2xl font-bold text-stone-900">Seeds &amp; Fertilizers</h2>
-            <p className="text-sm text-stone-500 mt-1">
-              Available at Shop 58-B. Message us to check stock and today&apos;s rate.
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-900">Seeds &amp; Fertilizers</h2>
+            <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
+              Available at Shop 58-B. Tap Check Price for today&apos;s rate.
             </p>
           </div>
 
-          <div className="inline-flex bg-white border border-stone-200 rounded-lg p-1 self-start">
+          <div className="inline-flex bg-white border border-stone-200 rounded-xl p-1 self-start overflow-x-auto max-w-full">
             {(["all", "seeds", "fertilizers"] as const).map((cat) => (
               <button
                 key={cat}
                 onClick={() => setProductCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold capitalize transition cursor-pointer ${
+                className={`min-h-[36px] px-4 py-1.5 rounded-lg text-xs font-semibold capitalize transition cursor-pointer whitespace-nowrap ${
                   productCategory === cat
                     ? "bg-emerald-800 text-white"
-                    : "text-stone-600 hover:text-stone-900"
+                    : "text-stone-600 active:bg-stone-100"
                 }`}
               >
                 {cat}
@@ -580,31 +632,31 @@ export default function ChawlaTradingWebsite() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           {filteredProducts.map((p) => (
             <div
               key={p.id}
-              className="bg-white border border-stone-200 rounded-xl p-5 flex flex-col justify-between hover:border-stone-300 transition"
+              className="bg-white border border-stone-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <h3 className="font-bold text-stone-900 text-base leading-snug">{p.title}</h3>
-                  <span className="text-[11px] font-medium text-stone-600 bg-stone-100 px-2 py-0.5 rounded whitespace-nowrap">
+                <div className="flex items-start justify-between gap-3 mb-1.5">
+                  <h3 className="font-bold text-stone-900 text-sm sm:text-base leading-snug">{p.title}</h3>
+                  <span className="text-[11px] font-medium text-stone-600 bg-stone-100 px-2 py-0.5 rounded whitespace-nowrap flex-shrink-0">
                     {p.tag}
                   </span>
                 </div>
-                <p className="text-sm text-stone-600 leading-relaxed">{p.description}</p>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">{p.description}</p>
               </div>
 
               <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-                <span className="text-xs text-stone-500">Season: {p.season}</span>
+                <span className="text-xs text-stone-500">{p.season}</span>
                 <a
                   href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
                     `Hello Chawla Trading Company, please share the rate and availability for ${p.title}.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-emerald-800 hover:text-emerald-900 underline underline-offset-2"
+                  className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg active:bg-emerald-100"
                 >
                   Check Price
                 </a>
@@ -615,28 +667,28 @@ export default function ChawlaTradingWebsite() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="bg-white border-t border-stone-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
+      <section id="contact" className="bg-white border-t border-stone-200 scroll-mt-16">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5">
-            <h2 className="text-2xl font-bold text-stone-900">Trade Inquiry</h2>
-            <p className="text-sm text-stone-600 mt-2 leading-relaxed">
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-900">Trade Inquiry</h2>
+            <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">
               Send your requirement directly to Hari Krishan Chawla (Honey) on WhatsApp, or call during mandi hours.
             </p>
-            <div className="mt-6 space-y-2 text-sm text-stone-700">
-              <p><span className="font-semibold text-stone-900">Address:</span> Shop 58-B, Gajsinghpur Dhan Mandi</p>
+            <div className="mt-5 space-y-2 text-sm text-stone-700">
+              <p><span className="font-semibold text-stone-900">Shop:</span> 58-B, Gajsinghpur Dhan Mandi</p>
               <p>
                 <span className="font-semibold text-stone-900">Phone:</span>{" "}
-                <a href={PHONE_TEL} className="text-emerald-800 font-semibold hover:underline">
+                <a href={PHONE_TEL} className="text-emerald-800 font-semibold underline underline-offset-2">
                   {PHONE_DISPLAY}
                 </a>
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleInquirySubmit} className="md:col-span-7 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form onSubmit={handleInquirySubmit} className="md:col-span-7 space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label htmlFor="inq-name" className="block text-xs font-semibold text-stone-700 mb-1.5">
+                <label htmlFor="inq-name" className="block text-xs font-semibold text-stone-700 mb-1">
                   Your Name (नाम)
                 </label>
                 <input
@@ -646,27 +698,28 @@ export default function ChawlaTradingWebsite() {
                   value={inquiryName}
                   onChange={(e) => setInquiryName(e.target.value)}
                   placeholder="Enter full name"
-                  className="w-full bg-[#F7F8F6] border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
+                  className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
                 />
               </div>
               <div>
-                <label htmlFor="inq-phone" className="block text-xs font-semibold text-stone-700 mb-1.5">
+                <label htmlFor="inq-phone" className="block text-xs font-semibold text-stone-700 mb-1">
                   Mobile Number (फोन नंबर)
                 </label>
                 <input
                   id="inq-phone"
                   type="tel"
+                  inputMode="tel"
                   required
                   value={inquiryPhone}
                   onChange={(e) => setInquiryPhone(e.target.value)}
-                  placeholder="10-digit mobile number"
-                  className="w-full bg-[#F7F8F6] border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
+                  placeholder="10-digit number"
+                  className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="inq-msg" className="block text-xs font-semibold text-stone-700 mb-1.5">
+              <label htmlFor="inq-msg" className="block text-xs font-semibold text-stone-700 mb-1">
                 Requirement (पूछताछ)
               </label>
               <textarea
@@ -675,13 +728,13 @@ export default function ChawlaTradingWebsite() {
                 value={inquiryMessage}
                 onChange={(e) => setInquiryMessage(e.target.value)}
                 placeholder="Example: Pioneer 45S47 Mustard seed or DAP availability"
-                className="w-full bg-[#F7F8F6] border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white resize-none"
+                className="w-full bg-[#F7F8F6] border border-stone-200 rounded-xl p-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white resize-none"
               />
             </div>
 
             <button
               type="submit"
-              className="bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold px-6 py-3 rounded-lg transition cursor-pointer"
+              className="w-full sm:w-auto bg-emerald-800 hover:bg-emerald-900 active:bg-emerald-950 text-white text-sm font-semibold px-6 py-3.5 rounded-xl transition cursor-pointer"
             >
               Send Inquiry via WhatsApp
             </button>
@@ -689,29 +742,49 @@ export default function ChawlaTradingWebsite() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[#F7F8F6] border-t border-stone-200 py-6 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+      {/* Footer (extra bottom padding on mobile for sticky bar) */}
+      <footer className="bg-[#F7F8F6] border-t border-stone-200 pt-6 pb-24 md:pb-6 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 text-center sm:text-left">
           <span>© {new Date().getFullYear()} Chawla Trading Company · Shop 58-B, Gajsinghpur</span>
           <span>Grain Merchant &amp; Commission Agent</span>
         </div>
       </footer>
 
+      {/* Mobile Sticky Bottom Action Bar */}
+      <div
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] grid grid-cols-2 gap-2.5"
+      >
+        <a
+          href={PHONE_TEL}
+          className="h-12 flex items-center justify-center rounded-xl bg-stone-100 active:bg-stone-200 text-stone-900 text-sm font-bold"
+        >
+          Call Shop
+        </a>
+        <a
+          href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hello Chawla Trading Company, I have a query regarding today's mandi rate.")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="h-12 flex items-center justify-center rounded-xl bg-emerald-800 active:bg-emerald-950 text-white text-sm font-bold"
+        >
+          WhatsApp
+        </a>
+      </div>
+
       {/* WhatsApp Rate Alert Modal */}
       {showAlertModal && (
         <div
-          className="fixed inset-0 bg-stone-950/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-stone-950/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={() => setShowAlertModal(false)}
         >
           <div
-            className="bg-white rounded-xl border border-stone-200 shadow-xl w-full max-w-sm p-6"
+            className="bg-white rounded-t-2xl sm:rounded-xl border border-stone-200 shadow-xl w-full max-w-sm p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-bold text-stone-900">Daily Rate Alerts</h3>
               <button
                 onClick={() => setShowAlertModal(false)}
-                className="text-stone-400 hover:text-stone-700 text-sm font-semibold cursor-pointer"
+                className="text-stone-500 text-sm font-semibold p-1 cursor-pointer"
               >
                 Close
               </button>
@@ -722,15 +795,16 @@ export default function ChawlaTradingWebsite() {
             <form onSubmit={handleAlertSubscribe} className="space-y-3">
               <input
                 type="tel"
+                inputMode="tel"
                 required
                 value={whatsappPhone}
                 onChange={(e) => setWhatsappPhone(e.target.value)}
                 placeholder="10-digit WhatsApp number"
-                className="w-full bg-[#F7F8F6] border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-700"
+                className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base focus:outline-none focus:border-emerald-700"
               />
               <button
                 type="submit"
-                className="w-full bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold py-2.5 rounded-lg transition cursor-pointer"
+                className="w-full h-12 bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold rounded-xl transition cursor-pointer"
               >
                 {alertSubscribed ? "Opening WhatsApp..." : "Request Daily Alerts"}
               </button>
@@ -742,18 +816,18 @@ export default function ChawlaTradingWebsite() {
       {/* Admin Rate Manager Modal */}
       {showAdminModal && (
         <div
-          className="fixed inset-0 bg-stone-950/50 z-50 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 bg-stone-950/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
           onClick={() => setShowAdminModal(false)}
         >
           <div
-            className="bg-white rounded-xl border border-stone-200 shadow-xl w-full max-w-md my-auto max-h-[90vh] overflow-y-auto p-6"
+            className="bg-white rounded-t-2xl sm:rounded-xl border border-stone-200 shadow-xl w-full max-w-md max-h-[88vh] overflow-y-auto p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-stone-900">Shop 58-B Rate Manager</h3>
               <button
                 onClick={() => setShowAdminModal(false)}
-                className="text-stone-400 hover:text-stone-700 text-sm font-semibold cursor-pointer"
+                className="text-stone-500 text-sm font-semibold p-1 cursor-pointer"
               >
                 Close
               </button>
@@ -766,18 +840,19 @@ export default function ChawlaTradingWebsite() {
                 </label>
                 <input
                   type="password"
+                  inputMode="numeric"
                   required
                   value={adminKey}
                   onChange={(e) => setAdminKey(e.target.value)}
                   placeholder="Enter access PIN"
-                  className="w-full bg-[#F7F8F6] border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-700"
+                  className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base focus:outline-none focus:border-emerald-700"
                 />
                 {authError && <p className="text-rose-600 text-xs mt-1">{authError}</p>}
               </div>
 
               <div className="space-y-3 pt-2 border-t border-stone-100">
                 {(Object.keys(editRates) as CropKey[]).map((key) => (
-                  <div key={key} className="bg-[#F7F8F6] border border-stone-200 rounded-lg p-3">
+                  <div key={key} className="bg-[#F7F8F6] border border-stone-200 rounded-xl p-3">
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-xs font-bold text-stone-900">
                         {editRates[key].name} ({editRates[key].hindiName})
@@ -785,7 +860,7 @@ export default function ChawlaTradingWebsite() {
                       <select
                         value={editRates[key].trend}
                         onChange={(e) => handleRateFieldChange(key, "trend", e.target.value)}
-                        className="text-xs border border-stone-200 rounded px-2 py-1 bg-white"
+                        className="text-xs border border-stone-200 rounded-lg px-2 py-1.5 bg-white"
                       >
                         <option value="up">Up</option>
                         <option value="down">Down</option>
@@ -797,18 +872,20 @@ export default function ChawlaTradingWebsite() {
                         <label className="block text-[10px] text-stone-500 mb-0.5">Min (₹)</label>
                         <input
                           type="number"
+                          inputMode="numeric"
                           value={editRates[key].minRate}
                           onChange={(e) => handleRateFieldChange(key, "minRate", e.target.value)}
-                          className="w-full border border-stone-200 rounded px-2 py-1.5 text-xs bg-white tabular-nums"
+                          className="w-full h-10 border border-stone-200 rounded-lg px-2 text-sm bg-white tabular-nums"
                         />
                       </div>
                       <div>
                         <label className="block text-[10px] text-stone-500 mb-0.5">Max (₹)</label>
                         <input
                           type="number"
+                          inputMode="numeric"
                           value={editRates[key].maxRate}
                           onChange={(e) => handleRateFieldChange(key, "maxRate", e.target.value)}
-                          className="w-full border border-stone-200 rounded px-2 py-1.5 text-xs bg-white tabular-nums"
+                          className="w-full h-10 border border-stone-200 rounded-lg px-2 text-sm bg-white tabular-nums"
                         />
                       </div>
                       <div>
@@ -818,7 +895,7 @@ export default function ChawlaTradingWebsite() {
                           value={editRates[key].change}
                           onChange={(e) => handleRateFieldChange(key, "change", e.target.value)}
                           placeholder="+₹20"
-                          className="w-full border border-stone-200 rounded px-2 py-1.5 text-xs bg-white"
+                          className="w-full h-10 border border-stone-200 rounded-lg px-2 text-sm bg-white"
                         />
                       </div>
                     </div>
@@ -829,7 +906,7 @@ export default function ChawlaTradingWebsite() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-lg transition cursor-pointer"
+                className="w-full h-12 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition cursor-pointer"
               >
                 {isSubmitting ? "Saving..." : "Save Updated Rates"}
               </button>
