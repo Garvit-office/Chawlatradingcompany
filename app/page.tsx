@@ -856,7 +856,7 @@ export default function ChawlaTradingWebsite() {
               <a href="#mandi-bhav" className="hover:text-stone-300 transition">Mandi Rates</a>
               <a href="#calculator" className="hover:text-stone-300 transition">Calculator</a>
               <a href="#catalog" className="hover:text-stone-300 transition">Seeds &amp; Inputs</a>
-              <a href="/admin" className="hover:text-stone-300 transition">Admin Panel</a>
+             
             </div>
           </div>
         </div>
