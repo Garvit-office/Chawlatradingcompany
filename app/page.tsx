@@ -124,27 +124,27 @@ export default function ChawlaTradingWebsite() {
   const [inquiryMessage, setInquiryMessage] = useState("");
 
   useEffect(() => {
-    const savedRates = localStorage.getItem("chawla_mandi_rates");
-    const savedTime = localStorage.getItem("chawla_mandi_time");
-
-    if (savedRates) {
-      try {
-        const parsed = JSON.parse(savedRates);
-        setMandiRates(parsed);
-        setEditRates(parsed);
-      } catch {
-        // Ignore corrupted local cache
-      }
-    }
-
-    setLastUpdated(
-      savedTime ||
-        new Date().toLocaleDateString("en-IN", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        })
-    );
+    fetch("/api/update-rates", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.rates) {
+          setMandiRates(data.rates);
+          setEditRates(data.rates);
+        }
+        if (data.updatedAt) {
+          setLastUpdated(data.updatedAt);
+        }
+      })
+      .catch(() => {
+        // Fallback to INITIAL_MANDI_RATES if offline
+        setLastUpdated(
+          new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+        );
+      });
   }, []);
 
   const openAdminModal = () => {
@@ -181,8 +181,6 @@ export default function ChawlaTradingWebsite() {
           });
         setMandiRates(editRates);
         setLastUpdated(updatedAt);
-        localStorage.setItem("chawla_mandi_rates", JSON.stringify(editRates));
-        localStorage.setItem("chawla_mandi_time", updatedAt);
         setShowAdminModal(false);
         setAdminKey("");
       } else {
@@ -751,9 +749,7 @@ export default function ChawlaTradingWebsite() {
       </footer>
 
       {/* Mobile Sticky Bottom Action Bar */}
-      <div
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] grid grid-cols-2 gap-2.5"
-      >
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] grid grid-cols-2 gap-2.5">
         <a
           href={PHONE_TEL}
           className="h-12 flex items-center justify-center rounded-xl bg-stone-100 active:bg-stone-200 text-stone-900 text-sm font-bold"
