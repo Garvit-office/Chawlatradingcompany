@@ -136,7 +136,6 @@ export default function ChawlaTradingWebsite() {
         }
       })
       .catch(() => {
-        // Fallback to INITIAL_MANDI_RATES if offline
         setLastUpdated(
           new Date().toLocaleDateString("en-IN", {
             day: "numeric",
@@ -271,9 +270,13 @@ export default function ChawlaTradingWebsite() {
       <header className="bg-white/95 backdrop-blur-sm border-b border-stone-200 sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <a href="#" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0">
-              <Image src="/favicon.ico" alt="Chawla Trading Company" width={22} height={22} className="object-contain" />
-            </div>
+            <Image
+              src="/favicon.ico"
+              alt="Chawla Trading Company"
+              width={28}
+              height={28}
+              className="object-contain flex-shrink-0"
+            />
             <div className="min-w-0">
               <span className="block font-bold text-stone-900 text-sm sm:text-base leading-tight truncate">
                 Chawla Trading Company
@@ -734,178 +737,110 @@ export default function ChawlaTradingWebsite() {
               type="submit"
               className="w-full sm:w-auto bg-emerald-800 hover:bg-emerald-900 active:bg-emerald-950 text-white text-sm font-semibold px-6 py-3.5 rounded-xl transition cursor-pointer"
             >
-              Send Inquiry via WhatsApp
+              Send Inquiry on WhatsApp
             </button>
           </form>
         </div>
       </section>
 
-      {/* Footer (extra bottom padding on mobile for sticky bar) */}
-      <footer className="bg-[#F7F8F6] border-t border-stone-200 pt-6 pb-24 md:pb-6 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 text-center sm:text-left">
-          <span>© {new Date().getFullYear()} Chawla Trading Company · Shop 58-B, Gajsinghpur</span>
-          <span>Grain Merchant &amp; Commission Agent</span>
-        </div>
-      </footer>
-
-      {/* Mobile Sticky Bottom Action Bar */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] grid grid-cols-2 gap-2.5">
-        <a
-          href={PHONE_TEL}
-          className="h-12 flex items-center justify-center rounded-xl bg-stone-100 active:bg-stone-200 text-stone-900 text-sm font-bold"
-        >
-          Call Shop
-        </a>
-        <a
-          href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hello Chawla Trading Company, I have a query regarding today's mandi rate.")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="h-12 flex items-center justify-center rounded-xl bg-emerald-800 active:bg-emerald-950 text-white text-sm font-bold"
-        >
-          WhatsApp
-        </a>
-      </div>
-
-      {/* WhatsApp Rate Alert Modal */}
+      {/* WhatsApp Alerts Modal */}
       {showAlertModal && (
-        <div
-          className="fixed inset-0 bg-stone-950/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={() => setShowAlertModal(false)}
-        >
-          <div
-            className="bg-white rounded-t-2xl sm:rounded-xl border border-stone-200 shadow-xl w-full max-w-sm p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-stone-900">Daily Rate Alerts</h3>
-              <button
-                onClick={() => setShowAlertModal(false)}
-                className="text-stone-500 text-sm font-semibold p-1 cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-            <p className="text-xs text-stone-600 mb-4">
-              Enter your WhatsApp number to send a quick request for daily Gajsinghpur mandi updates.
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <div className="bg-white border border-stone-200 rounded-2xl max-w-sm w-full p-5 shadow-xl">
+            <h3 className="font-bold text-stone-900 text-base">Daily WhatsApp Mandi Alerts</h3>
+            <p className="text-xs text-stone-500 mt-1">
+              Get morning Gajsinghpur auction updates for wheat, mustard, gram, and guar.
             </p>
-            <form onSubmit={handleAlertSubscribe} className="space-y-3">
-              <input
-                type="tel"
-                inputMode="tel"
-                required
-                value={whatsappPhone}
-                onChange={(e) => setWhatsappPhone(e.target.value)}
-                placeholder="10-digit WhatsApp number"
-                className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base focus:outline-none focus:border-emerald-700"
-              />
-              <button
-                type="submit"
-                className="w-full h-12 bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold rounded-xl transition cursor-pointer"
-              >
-                {alertSubscribed ? "Opening WhatsApp..." : "Request Daily Alerts"}
-              </button>
-            </form>
+            {alertSubscribed ? (
+              <p className="text-sm font-semibold text-emerald-800 py-4">Opening WhatsApp…</p>
+            ) : (
+              <form onSubmit={handleAlertSubscribe} className="mt-4 space-y-3">
+                <input
+                  type="tel"
+                  required
+                  value={whatsappPhone}
+                  onChange={(e) => setWhatsappPhone(e.target.value)}
+                  placeholder="Enter 10-digit WhatsApp number"
+                  className="w-full h-11 border border-stone-300 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-700"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAlertModal(false)}
+                    className="px-4 py-2 text-xs font-semibold text-stone-600 rounded-lg hover:bg-stone-100 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 rounded-lg hover:bg-emerald-900 cursor-pointer"
+                  >
+                    Subscribe
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
 
-      {/* Admin Rate Manager Modal */}
+      {/* Admin Rates Modal */}
       {showAdminModal && (
-        <div
-          className="fixed inset-0 bg-stone-950/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
-          onClick={() => setShowAdminModal(false)}
-        >
-          <div
-            className="bg-white rounded-t-2xl sm:rounded-xl border border-stone-200 shadow-xl w-full max-w-md max-h-[88vh] overflow-y-auto p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-stone-900">Shop 58-B Rate Manager</h3>
-              <button
-                onClick={() => setShowAdminModal(false)}
-                className="text-stone-500 text-sm font-semibold p-1 cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveRatesSecure} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Server Passkey PIN
-                </label>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  required
-                  value={adminKey}
-                  onChange={(e) => setAdminKey(e.target.value)}
-                  placeholder="Enter access PIN"
-                  className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base focus:outline-none focus:border-emerald-700"
-                />
-                {authError && <p className="text-rose-600 text-xs mt-1">{authError}</p>}
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-2xl max-w-lg w-full p-5 shadow-xl my-8">
+            <h3 className="font-bold text-stone-900 text-base">Update Mandi Rates</h3>
+            <form onSubmit={handleSaveRatesSecure} className="mt-4 space-y-3">
+              {(Object.keys(editRates) as CropKey[]).map((key) => (
+                <div key={key} className="grid grid-cols-12 gap-2 items-center text-xs">
+                  <span className="col-span-3 font-semibold text-stone-800">{editRates[key].name}</span>
+                  <input
+                    type="number"
+                    value={editRates[key].minRate}
+                    onChange={(e) => handleRateFieldChange(key, "minRate", e.target.value)}
+                    placeholder="Min"
+                    className="col-span-3 h-9 border border-stone-300 rounded-lg px-2"
+                  />
+                  <input
+                    type="number"
+                    value={editRates[key].maxRate}
+                    onChange={(e) => handleRateFieldChange(key, "maxRate", e.target.value)}
+                    placeholder="Max"
+                    className="col-span-3 h-9 border border-stone-300 rounded-lg px-2"
+                  />
+                  <input
+                    type="text"
+                    value={editRates[key].change}
+                    onChange={(e) => handleRateFieldChange(key, "change", e.target.value)}
+                    placeholder="+₹20"
+                    className="col-span-3 h-9 border border-stone-300 rounded-lg px-2"
+                  />
+                </div>
+              ))}
+              <input
+                type="password"
+                required
+                value={adminKey}
+                onChange={(e) => setAdminKey(e.target.value)}
+                placeholder="Admin PIN"
+                className="w-full h-11 border border-stone-300 rounded-xl px-3.5 text-sm mt-2"
+              />
+              {authError && <p className="text-xs text-rose-600 font-medium">{authError}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAdminModal(false)}
+                  className="px-4 py-2 text-xs font-semibold text-stone-600 rounded-lg hover:bg-stone-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 rounded-lg hover:bg-emerald-900 disabled:opacity-50 cursor-pointer"
+                >
+                  {isSubmitting ? "Saving..." : "Save Rates"}
+                </button>
               </div>
-
-              <div className="space-y-3 pt-2 border-t border-stone-100">
-                {(Object.keys(editRates) as CropKey[]).map((key) => (
-                  <div key={key} className="bg-[#F7F8F6] border border-stone-200 rounded-xl p-3">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-xs font-bold text-stone-900">
-                        {editRates[key].name} ({editRates[key].hindiName})
-                      </span>
-                      <select
-                        value={editRates[key].trend}
-                        onChange={(e) => handleRateFieldChange(key, "trend", e.target.value)}
-                        className="text-xs border border-stone-200 rounded-lg px-2 py-1.5 bg-white"
-                      >
-                        <option value="up">Up</option>
-                        <option value="down">Down</option>
-                        <option value="stable">Stable</option>
-                      </select>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div>
-                        <label className="block text-[10px] text-stone-500 mb-0.5">Min (₹)</label>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          value={editRates[key].minRate}
-                          onChange={(e) => handleRateFieldChange(key, "minRate", e.target.value)}
-                          className="w-full h-10 border border-stone-200 rounded-lg px-2 text-sm bg-white tabular-nums"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-stone-500 mb-0.5">Max (₹)</label>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          value={editRates[key].maxRate}
-                          onChange={(e) => handleRateFieldChange(key, "maxRate", e.target.value)}
-                          className="w-full h-10 border border-stone-200 rounded-lg px-2 text-sm bg-white tabular-nums"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-stone-500 mb-0.5">Change</label>
-                        <input
-                          type="text"
-                          value={editRates[key].change}
-                          onChange={(e) => handleRateFieldChange(key, "change", e.target.value)}
-                          placeholder="+₹20"
-                          className="w-full h-10 border border-stone-200 rounded-lg px-2 text-sm bg-white"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full h-12 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition cursor-pointer"
-              >
-                {isSubmitting ? "Saving..." : "Save Updated Rates"}
-              </button>
             </form>
           </div>
         </div>
