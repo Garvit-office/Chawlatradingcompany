@@ -237,6 +237,7 @@ export default function ChawlaTradingWebsite() {
               Call {PHONE_DISPLAY}
             </a>
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden min-h-[40px] px-3 rounded-lg border border-stone-200 text-sm font-semibold text-stone-700 active:bg-stone-100"
               aria-label="Toggle menu"
@@ -865,4 +866,42 @@ export default function ChawlaTradingWebsite() {
       {showAlertModal && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white border border-stone-200 rounded-2xl max-w-sm w-full p-5 shadow-xl">
-            <h3 className
+            <h3 className="font-bold text-stone-900 text-base">Daily WhatsApp Mandi Alerts</h3>
+            <p className="text-xs text-stone-500 mt-1">
+              Get morning Gajsinghpur auction updates for wheat, mustard, gram, and guar.
+            </p>
+            {alertSubscribed ? (
+              <p className="text-sm font-semibold text-emerald-800 py-4">Opening WhatsApp…</p>
+            ) : (
+              <form onSubmit={handleAlertSubscribe} className="mt-4 space-y-3">
+                <input
+                  type="tel"
+                  required
+                  value={whatsappPhone}
+                  onChange={(e) => setWhatsappPhone(e.target.value)}
+                  placeholder="Enter 10-digit WhatsApp number"
+                  className="w-full h-11 border border-stone-300 rounded-xl px-3.5 text-sm focus:outline-none focus:border-emerald-700"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAlertModal(false)}
+                    className="px-4 py-2 text-xs font-semibold text-stone-600 rounded-lg hover:bg-stone-100 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 rounded-lg hover:bg-emerald-900 cursor-pointer"
+                  >
+                    Subscribe
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
