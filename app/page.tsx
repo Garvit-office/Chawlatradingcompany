@@ -122,6 +122,7 @@ export default function ChawlaTradingWebsite() {
   const [inquiryName, setInquiryName] = useState("");
   const [inquiryPhone, setInquiryPhone] = useState("");
   const [inquiryMessage, setInquiryMessage] = useState("");
+  const [inquirySent, setInquirySent] = useState(false);
 
   useEffect(() => {
     fetch("/api/update-rates", { cache: "no-store" })
@@ -255,6 +256,8 @@ export default function ChawlaTradingWebsite() {
     setInquiryName("");
     setInquiryPhone("");
     setInquiryMessage("");
+    setInquirySent(true);
+    setTimeout(() => setInquirySent(false), 3000);
   };
 
   const trendBadgeClass = (trend: MandiCrop["trend"]) =>
@@ -689,99 +692,253 @@ export default function ChawlaTradingWebsite() {
         </details>
       </section>
 
-      {/* Expandable Contact */}
+      {/* Trade Inquiry (Always Expanded, No Collapse/Expand Toggle) */}
       <section id="contact" className="bg-white border-t border-stone-200 scroll-mt-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <details className="group">
-            <summary className="list-none cursor-pointer flex items-center justify-between gap-4 py-1">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-stone-900">Trade Inquiry</h2>
-                <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
-                  58-B, Gajsinghpur Dhan Mandi · {PHONE_DISPLAY}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div className="md:col-span-5">
+              <h2 className="text-xl sm:text-2xl font-bold text-stone-900">Trade Inquiry</h2>
+              <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">
+                Send your requirement directly to Hari Krishan Chawla (Honey) on WhatsApp, or call during mandi hours.
+              </p>
+              <div className="mt-5 space-y-2 text-sm text-stone-700">
+                <p><span className="font-semibold text-stone-900">Shop:</span> 58-B, Gajsinghpur Dhan Mandi</p>
+                <p>
+                  <span className="font-semibold text-stone-900">Phone:</span>{" "}
+                  <a href={PHONE_TEL} className="text-emerald-800 font-semibold underline underline-offset-2">
+                    {PHONE_DISPLAY}
+                  </a>
+                </p>
+                <p>
+                  <span className="font-semibold text-stone-900">GSTIN:</span>{" "}
+                  <span className="font-mono text-xs text-stone-700">08AGSPC7684A1Z7</span>
                 </p>
               </div>
-              <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg flex-shrink-0 group-open:hidden">
-                Expand
-              </span>
-              <span className="text-xs font-semibold text-stone-600 bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-lg flex-shrink-0 hidden group-open:inline">
-                Collapse
-              </span>
-            </summary>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-6 mt-5 border-t border-stone-100">
-              <div className="md:col-span-5">
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  Send your requirement directly to Hari Krishan Chawla (Honey) on WhatsApp, or call during mandi hours.
-                </p>
-                <div className="mt-5 space-y-2 text-sm text-stone-700">
-                  <p><span className="font-semibold text-stone-900">Shop:</span> 58-B, Gajsinghpur Dhan Mandi</p>
-                  <p>
-                    <span className="font-semibold text-stone-900">Phone:</span>{" "}
-                    <a href={PHONE_TEL} className="text-emerald-800 font-semibold underline underline-offset-2">
-                      {PHONE_DISPLAY}
-                    </a>
-                  </p>
-                </div>
-              </div>
-
-              <form onSubmit={handleInquirySubmit} className="md:col-span-7 space-y-3.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label htmlFor="inq-name" className="block text-xs font-semibold text-stone-700 mb-1">
-                      Your Name (नाम)
-                    </label>
-                    <input
-                      id="inq-name"
-                      type="text"
-                      required
-                      value={inquiryName}
-                      onChange={(e) => setInquiryName(e.target.value)}
-                      placeholder="Enter full name"
-                      className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="inq-phone" className="block text-xs font-semibold text-stone-700 mb-1">
-                      Mobile Number (फोन नंबर)
-                    </label>
-                    <input
-                      id="inq-phone"
-                      type="tel"
-                      inputMode="tel"
-                      required
-                      value={inquiryPhone}
-                      onChange={(e) => setInquiryPhone(e.target.value)}
-                      placeholder="10-digit number"
-                      className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
-                    />
-                  </div>
-                </div>
-
+            <form onSubmit={handleInquirySubmit} className="md:col-span-7 space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label htmlFor="inq-msg" className="block text-xs font-semibold text-stone-700 mb-1">
-                    Requirement (पूछताछ)
+                  <label htmlFor="inq-name" className="block text-xs font-semibold text-stone-700 mb-1">
+                    Your Name (नाम)
                   </label>
-                  <textarea
-                    id="inq-msg"
-                    rows={3}
-                    value={inquiryMessage}
-                    onChange={(e) => setInquiryMessage(e.target.value)}
-                    placeholder="Example: Pioneer 45S47 Mustard seed or DAP availability"
-                    className="w-full bg-[#F7F8F6] border border-stone-200 rounded-xl p-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white resize-none"
+                  <input
+                    id="inq-name"
+                    type="text"
+                    required
+                    value={inquiryName}
+                    onChange={(e) => setInquiryName(e.target.value)}
+                    placeholder="Enter full name"
+                    className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
                   />
                 </div>
+                <div>
+                  <label htmlFor="inq-phone" className="block text-xs font-semibold text-stone-700 mb-1">
+                    Mobile Number (फोन नंबर)
+                  </label>
+                  <input
+                    id="inq-phone"
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    value={inquiryPhone}
+                    onChange={(e) => setInquiryPhone(e.target.value)}
+                    placeholder="10-digit number"
+                    className="w-full h-12 bg-[#F7F8F6] border border-stone-200 rounded-xl px-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white"
+                  />
+                </div>
+              </div>
 
+              <div>
+                <label htmlFor="inq-msg" className="block text-xs font-semibold text-stone-700 mb-1">
+                  Requirement (पूछताछ)
+                </label>
+                <textarea
+                  id="inq-msg"
+                  rows={3}
+                  value={inquiryMessage}
+                  onChange={(e) => setInquiryMessage(e.target.value)}
+                  placeholder="Example: Pioneer 45S47 Mustard seed or DAP availability"
+                  className="w-full bg-[#F7F8F6] border border-stone-200 rounded-xl p-3.5 text-base text-stone-900 placeholder-stone-400 focus:outline-none focus:border-emerald-700 focus:bg-white resize-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
                   className="w-full sm:w-auto bg-emerald-800 hover:bg-emerald-900 active:bg-emerald-950 text-white text-sm font-semibold px-6 py-3.5 rounded-xl transition cursor-pointer"
                 >
                   Send Inquiry on WhatsApp
                 </button>
-              </form>
-            </div>
-          </details>
+                {inquirySent && (
+                  <span className="text-xs font-semibold text-emerald-800">
+                    WhatsApp inquiry opened.
+                  </span>
+                )}
+              </div>
+            </form>
+          </div>
         </div>
       </section>
+
+      {/* Professional Footer */}
+      <footer className="bg-stone-950 text-stone-300 border-t border-stone-800">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-stone-800">
+            {/* Brand & Shop Address */}
+            <div className="md:col-span-4 space-y-3.5">
+              <a href="#" className="inline-flex items-center gap-2.5">
+                <Image
+                  src="/favicon.ico"
+                  alt="Chawla Trading Company"
+                  width={30}
+                  height={30}
+                  className="object-contain flex-shrink-0"
+                />
+                <div>
+                  <span className="block font-bold text-white text-base leading-tight">
+                    Chawla Trading Company
+                  </span>
+                  <span className="block text-[11px] text-emerald-400 leading-tight">
+                    Grain Merchant &amp; Commission Agent
+                  </span>
+                </div>
+              </a>
+
+              <p className="text-xs sm:text-sm text-stone-400 leading-relaxed">
+                Proprietor: <span className="text-stone-200 font-medium">Hari Krishan Chawla (Honey)</span>.
+                Transparent mandi auctions, accurate weighing, timely settlement, and certified seeds.
+              </p>
+
+              <div className="text-xs sm:text-sm text-stone-300 space-y-1.5 pt-1">
+                <p>
+                  <span className="text-stone-500">Shop No.:</span>{" "}
+                  <span className="font-semibold text-white">58-B, Dhan Mandi</span>
+                </p>
+                <p>
+                  <span className="text-stone-500">Address:</span>{" "}
+                  Gajsinghpur, Dist. Sri Ganganagar, Rajasthan – 335024
+                </p>
+                <p>
+                  <span className="text-stone-500">GSTIN:</span>{" "}
+                  <span className="font-mono text-xs text-stone-200">08AGSPC7684A1Z7</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Links & Contact */}
+            <div className="md:col-span-3 space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                Direct Contact
+              </h3>
+              <ul className="space-y-2.5 text-sm">
+                <li>
+                  <a
+                    href={PHONE_TEL}
+                    className="text-white hover:text-emerald-400 font-semibold transition"
+                  >
+                    {PHONE_DISPLAY}
+                  </a>
+                  <span className="block text-[11px] text-stone-500">Call / WhatsApp Desk</span>
+                </li>
+                <li>
+                  <a
+                    href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hello Chawla Trading Company, please share today's Gajsinghpur mandi rates.")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-stone-300 hover:text-emerald-400 transition"
+                  >
+                    WhatsApp Rate Desk →
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=58-B+Dhan+Mandi+Gajsinghpur+Rajasthan+335024"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-stone-300 hover:text-emerald-400 transition"
+                  >
+                    Open in Google Maps →
+                  </a>
+                </li>
+              </ul>
+
+              <div className="pt-2 text-xs text-stone-500 space-y-0.5">
+                <p className="text-stone-400 font-medium">Mandi Hours</p>
+                <p>Mon–Sat: 7:00 AM – 7:00 PM</p>
+                <p>Auction: Morning session</p>
+              </div>
+            </div>
+
+            {/* Quick Inquiry / Rate Callback Input Box */}
+            <div className="md:col-span-5">
+              <div className="bg-stone-900 border border-stone-800 rounded-2xl p-4 sm:p-5">
+                <h3 className="text-sm font-bold text-white">Quick Rate or Trade Callback</h3>
+                <p className="text-xs text-stone-400 mt-1">
+                  Enter your number and crop/seed need to send a pre-filled WhatsApp inquiry.
+                </p>
+
+                <form onSubmit={handleInquirySubmit} className="mt-3.5 space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      required
+                      value={inquiryName}
+                      onChange={(e) => setInquiryName(e.target.value)}
+                      placeholder="Your Name (नाम)"
+                      aria-label="Your Name"
+                      className="h-10 bg-stone-950 border border-stone-700 rounded-xl px-3 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-emerald-500"
+                    />
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      required
+                      value={inquiryPhone}
+                      onChange={(e) => setInquiryPhone(e.target.value)}
+                      placeholder="Mobile / WhatsApp"
+                      aria-label="Mobile Number"
+                      className="h-10 bg-stone-950 border border-stone-700 rounded-xl px-3 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={inquiryMessage}
+                      onChange={(e) => setInquiryMessage(e.target.value)}
+                      placeholder="Crop rate, Mustard seed, DAP..."
+                      aria-label="Requirement"
+                      className="flex-1 h-10 bg-stone-950 border border-stone-700 rounded-xl px-3 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-emerald-500"
+                    />
+                    <button
+                      type="submit"
+                      className="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer"
+                    >
+                      Send WhatsApp
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-stone-500">
+            <p>© {new Date().getFullYear()} Chawla Trading Company. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <a href="#mandi-bhav" className="hover:text-stone-300 transition">Mandi Rates</a>
+              <a href="#calculator" className="hover:text-stone-300 transition">Calculator</a>
+              <a href="#catalog" className="hover:text-stone-300 transition">Seeds &amp; Inputs</a>
+              <button
+                type="button"
+                onClick={openAdminModal}
+                className="hover:text-stone-300 transition cursor-pointer"
+              >
+                Admin Update
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
 
       {/* WhatsApp Alerts Modal */}
       {showAlertModal && (
